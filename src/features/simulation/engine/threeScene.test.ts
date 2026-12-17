@@ -131,6 +131,44 @@ describe('3D Earth rotation', () => {
   });
 });
 
+describe('inclined lunar orbit', () => {
+  it('tilts the Moon path and positions the Moon above and below the ecliptic', () => {
+    const images = new Map(
+      [ASSETS.background, ASSETS.sun, ASSETS.earth, ASSETS.moon].map((path) => [path, new Image()]),
+    );
+    const motion = {
+      sun: { x: 0, y: 0 },
+      earth: { x: 0, y: 0 },
+      moon: { x: 1, y: 0 },
+      earthSpin: 0,
+      speed: 1,
+      frame: () => ({ angle: 0, tithi: undefined }),
+      advance: () => {},
+    };
+    const inclination = 5.145;
+    const scene = createThreeScene(images, motion, 0.3, [
+      { radius: 3, center: () => motion.earth },
+      { radius: 1, center: () => motion.earth, body: 'moon', inclination },
+    ]);
+    if (!scene.renderCanvas) throw new Error('Expected a 3D scene');
+    const canvas = document.createElement('canvas');
+
+    scene.renderCanvas(canvas);
+    const orbit = rendered.world?.getObjectByName('moon-orbit');
+    if (!orbit || !rendered.world) throw new Error('Moon orbit was not rendered');
+    expect(orbit.rotation.x).toBeCloseTo(MathUtils.degToRad(inclination));
+
+    motion.moon.x = 0;
+    motion.moon.y = 1;
+    scene.renderCanvas(canvas);
+    const moon = rendered.world?.getObjectByName('moon-globe');
+    const onPath = new Vector3(0, 0, 1).applyEuler(orbit.rotation).add(orbit.position);
+    expect(moon?.position.distanceTo(onPath)).toBeLessThan(1e-10);
+    expect(moon?.position.y).not.toBeCloseTo(0);
+    scene.dispose();
+  });
+});
+
 describe('3D nakshatra highlight', () => {
   it('tracks the rendered frame through the last-to-first segment transition', () => {
     const images = new Map(

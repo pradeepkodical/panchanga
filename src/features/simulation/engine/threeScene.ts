@@ -22,7 +22,7 @@ export function createThreeScene(
   images: ImageMap,
   motion: Motion,
   sunRadius: number,
-  orbits: readonly { radius: number; center(): Vector }[],
+  orbits: readonly { radius: number; center(): Vector; body?: 'moon'; inclination?: number }[],
   options?: {
     earthRadius?: number;
     moonRadius?: number;
@@ -71,6 +71,7 @@ export function createThreeScene(
     const earth = new THREE.Mesh(sphere, earthMaterial);
     const moon = new THREE.Mesh(sphere, moonMaterial);
     earth.name = 'earth-globe';
+    moon.name = 'moon-globe';
     sun.scale.setScalar(sunRadius);
     const earthRadius = options?.earthRadius ?? 0.4;
     earth.scale.setScalar(earthRadius);
@@ -96,7 +97,12 @@ export function createThreeScene(
       });
       return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), orbitMaterial);
     };
-    const orbitLines = orbits.map(({ radius, center }) => ({ line: orbit(radius), center }));
+    const orbitLines = orbits.map(({ radius, center, body, inclination = 0 }) => {
+      const line = orbit(radius);
+      line.rotation.x = THREE.MathUtils.degToRad(inclination);
+      if (body === 'moon') line.name = 'moon-orbit';
+      return { line, center };
+    });
     world.add(...orbitLines.map(({ line }) => line));
 
     const planets = (options?.planets ?? []).map((planet) => {
@@ -186,7 +192,11 @@ export function createThreeScene(
       sun.position.set(motion.sun.x, 0, motion.sun.y);
       sunlight.position.copy(sun.position);
       earthAxis.position.set(motion.earth.x, 0, motion.earth.y);
-      moon.position.set(motion.moon.x, 0, motion.moon.y);
+      const moonOrbitRotation = orbitLines.find(({ line }) => line.name === 'moon-orbit')?.line.rotation;
+      moon.position
+        .set(motion.moon.x - motion.earth.x, 0, motion.moon.y - motion.earth.y)
+        .applyEuler(moonOrbitRotation ?? new THREE.Euler())
+        .add(new THREE.Vector3(motion.earth.x, 0, motion.earth.y));
       orbitLines.forEach(({ line, center }) => {
         const point = center();
         line.position.set(point.x, 0, point.y);

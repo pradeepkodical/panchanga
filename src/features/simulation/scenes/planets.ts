@@ -1,7 +1,7 @@
 import { CORE_ASSETS } from '../engine/shared';
 import { createThreeScene } from '../engine/threeScene';
 import type { SceneDefinition } from '../engine/types';
-import { projectGeocentricPoint } from './geocentricMotion';
+import { MOON_ORBIT_INCLINATION_DEGREES, projectGeocentricPoint } from './geocentricMotion';
 import { PLANETS, PlanetsMotion } from './planetsMotion';
 
 export const planetsScene: SceneDefinition = {
@@ -10,6 +10,7 @@ export const planetsScene: SceneDefinition = {
   title: 'Point of View from earth',
   description: [
     'This Earth-centered view shows the Sun, Moon, and several planets as they appear to move around a fixed Earth. In space, Earth and the other planets orbit the Sun.',
+    'The Moon’s orbital path is tilted about 5.1° compared with Earth’s path around the Sun.',
     'Watch: The planets move around the Sun at different rates. Their apparent positions change as both Earth and the planets move.',
     'Try: Animate and watch a planet’s position relative to the Sun, then drag the view to see the orbits from another angle.',
     'Simplified model: planet motions, sizes, and distances are approximate; it does not show the actual sky on a particular date.',
@@ -21,7 +22,7 @@ export const planetsScene: SceneDefinition = {
     const motion = new PlanetsMotion();
     return createThreeScene(images, motion, 0.15, [
       { radius: 1.03, center: () => motion.earth },
-      { radius: 0.2, center: () => motion.earth },
+      { radius: 0.2, center: () => motion.earth, body: 'moon', inclination: MOON_ORBIT_INCLINATION_DEGREES },
       ...PLANETS.map((planet) => ({ radius: planet.distance / 100, center: () => motion.sun })),
     ], {
       earthRadius: 0.07,

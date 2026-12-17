@@ -3,6 +3,7 @@ import { measureElongation } from '../engine/shared';
 
 /** Moon lags the Sun by ~12° per day as seen from Earth. */
 export const MOON_LAG_RATIO = (360 - 12) / 360;
+export const MOON_ORBIT_INCLINATION_DEGREES = 5.145;
 
 export function projectGeocentricPoint(point: Point) {
   return { x: (point.x - 500) / 100, y: (point.y - 400) / 100 };
