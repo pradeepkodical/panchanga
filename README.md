@@ -6,6 +6,8 @@ Panchanga: is a site with javascript animations to show rudimentary model of how
 
 Built with React 19 + TypeScript (Vite), Tailwind CSS + shadcn/ui, Zod, TanStack Router and an HTML5 canvas simulation engine.
 
+All simulations use interactive 3D views: drag to rotate and scroll or pinch to zoom. The geocentric stars view highlights the current nakshatra on the wheel. The sizes and distances are illustrative, not to scale.
+
 ```sh
 pnpm install
 pnpm dev        # start the dev server
@@ -13,7 +15,14 @@ pnpm test       # Vitest + React Testing Library
 pnpm build      # type-check and produce a static build in dist/
 ```
 
-The build uses a relative base and hash routing (`#/geocentric`), so `dist/` can be served from any static host or sub-path (e.g. GitHub Pages) without rewrite rules.
+TanStack Router uses browser history with clean URLs such as `/geocentric`. Deploy `dist/` at the domain root and configure the host to serve `index.html` for application routes so direct links and refreshes work. Existing `/#/geocentric` links are converted to clean URLs on arrival. Static hosts without SPA fallback, including GitHub Pages, require a different hosting setup.
+
+### Deploying to Netlify
+
+1. Commit and push the application and configuration changes to a Git repository.
+2. In Netlify, choose **Add new project** and import that repository and branch.
+3. Deploy the project. `netlify.toml` configures Node.js, the `pnpm build` command, the `dist` publish directory, and the SPA rewrite.
+4. Open a simulation URL such as `/nakshatra` directly and refresh it to verify routing.
 
 ## Project structure
 
@@ -43,7 +52,8 @@ Create a `SceneDefinition` in `src/features/simulation/scenes/` and add it to `S
 
 ## Known limitations
 
-- The nakshatra scene labels the current nakshatra with `floor(elongation / 12°)`, carried over from the original site. That isn't astronomically meaningful, and it shows no label for elongations ≥ 324°.
+- The geocentric stars view uses average motions for the 27.3-day sidereal and 29.5-day synodic lunar cycles. It is a simplified, Earth-centered illustration: the globe stays fixed, sizes and distances are not to scale, and the wheel is not a map of actual star positions.
+- The nakshatra label follows the Moon's position on the illustrated wheel; the simulation does not use astronomical ephemeris data and does not show the current sky or panchanga.
 
 ## Learn More
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { config } from '@/lib/config';
 import { TITHIS } from '@/features/tithi/data';
 import type { Tithi } from '@/features/tithi/schema';
+import type { Nakshatra } from '@/features/nakshatra/schema';
 import { loadImages } from '../engine/images';
 import type { Scene, SceneDefinition } from '../engine/types';
 import { stepSpeed } from '../speed';
@@ -15,20 +16,31 @@ export function useSimulation(definition: SceneDefinition) {
   const [animating, setAnimating] = useState(false);
   const [speed, setSpeed] = useState(definition.speed.initial);
   const [tithi, setTithi] = useState<Tithi | undefined>(TITHIS[0]);
+  const [angle, setAngle] = useState<number | undefined>();
+  const [nakshatra, setNakshatra] = useState<Nakshatra | undefined>();
 
   const speedRef = useRef(speed);
 
   const renderFrame = useCallback(() => {
     const scene = sceneRef.current;
-    const ctx = canvasRef.current?.getContext('2d');
-    if (!scene) return;
-    if (!ctx) {
-      setStatus({ state: 'error', message: 'Your browser does not support the canvas needed for this animation.' });
+    const canvas = canvasRef.current;
+    if (!scene || !canvas) return;
+    try {
+      let frame;
+      if (scene.renderCanvas) {
+        frame = scene.renderCanvas(canvas);
+      } else {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Your browser does not support the canvas needed for this animation.');
+        frame = scene.render(ctx);
+      }
+      setAngle(frame.angle);
+      setTithi(frame.tithi);
+      setNakshatra(frame.nakshatra);
+    } catch (error: unknown) {
+      setStatus({ state: 'error', message: error instanceof Error ? error.message : 'Failed to render the simulation.' });
       setAnimating(false);
-      return;
     }
-    const frame = scene.render(ctx);
-    setTithi(frame.tithi);
   }, []);
 
   // Callers must remount (key by scene id) when the definition changes.
@@ -49,6 +61,7 @@ export function useSimulation(definition: SceneDefinition) {
       });
     return () => {
       cancelled = true;
+      sceneRef.current?.dispose?.();
       sceneRef.current = null;
     };
   }, [definition, renderFrame]);
@@ -70,6 +83,8 @@ export function useSimulation(definition: SceneDefinition) {
     canvasRef,
     status,
     tithi,
+    angle,
+    nakshatra,
     animating,
     speed,
     canSpeedUp: speed < max,

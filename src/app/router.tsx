@@ -1,4 +1,4 @@
-import { createHashHistory, createRootRoute, createRoute, createRouter, notFound, type RouterHistory } from '@tanstack/react-router';
+import { createBrowserHistory, createRootRoute, createRoute, createRouter, notFound, type RouterHistory } from '@tanstack/react-router';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { NotFound, RouteError } from '@/components/layout/RouteError';
 import { findScene } from '@/features/simulation/scenes';
@@ -34,8 +34,15 @@ export const sceneRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([indexRoute, sceneRoute]);
 
-// Hash history keeps the build deployable to any static host without rewrite rules.
-export function createAppRouter(history: RouterHistory = createHashHistory()) {
+export function migrateLegacyHashRoute() {
+  const { pathname, hash, origin } = window.location;
+  if (pathname !== '/' || !hash.startsWith('#/') || hash.startsWith('#//') || hash.startsWith('#/\\')) return;
+  const url = new URL(hash.slice(1), origin);
+  if (url.origin !== origin) return;
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+}
+
+export function createAppRouter(history: RouterHistory = createBrowserHistory()) {
   return createRouter({ routeTree, history, scrollRestoration: true });
 }
 

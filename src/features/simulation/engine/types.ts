@@ -1,17 +1,23 @@
 import type { Tithi } from '@/features/tithi/schema';
+import type { Nakshatra } from '@/features/nakshatra/schema';
 import type { ImageMap } from './images';
 
 export interface SceneFrame {
   /** Sun–Moon elongation as seen from Earth, in whole degrees. */
   angle: number;
   tithi: Tithi | undefined;
+  nakshatra?: Nakshatra;
 }
 
-export interface Scene {
+interface SceneBase {
   setSpeed(speed: number): void;
-  /** Draws the current state and advances the simulation by one tick. */
-  render(ctx: CanvasRenderingContext2D): SceneFrame;
 }
+
+/** Rendering a frame also advances the simulation by one tick. */
+export type Scene = SceneBase & (
+  | { render(ctx: CanvasRenderingContext2D): SceneFrame; renderCanvas?: never; dispose?: never }
+  | { renderCanvas(canvas: HTMLCanvasElement): SceneFrame; render?: never; dispose(): void }
+);
 
 export interface SpeedRange {
   initial: number;
