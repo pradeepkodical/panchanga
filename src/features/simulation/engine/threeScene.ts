@@ -6,6 +6,8 @@ import { requireImage, type ImageMap } from './images';
 import { ASSETS } from './shared';
 import type { Scene, SceneFrame } from './types';
 
+const EARTH_AXIAL_TILT = THREE.MathUtils.degToRad(23.44);
+
 interface Motion {
   sun: Vector;
   earth: Vector;
@@ -38,7 +40,9 @@ export function createThreeScene(
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(canvas.width, canvas.height, false);
     const world = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, canvas.width / canvas.height, 0.1, 100);
+    const defaultAspect = canvas.width / canvas.height;
+    const defaultFov = 42;
+    const camera = new THREE.PerspectiveCamera(defaultFov, defaultAspect, 0.1, 100);
     camera.position.set(6, 8, 12);
 
     controls = new OrbitControls(camera, canvas);
@@ -66,10 +70,21 @@ export function createThreeScene(
     const sun = new THREE.Mesh(sphere, sunMaterial);
     const earth = new THREE.Mesh(sphere, earthMaterial);
     const moon = new THREE.Mesh(sphere, moonMaterial);
+    earth.name = 'earth-globe';
     sun.scale.setScalar(sunRadius);
-    earth.scale.setScalar(options?.earthRadius ?? 0.4);
+    const earthRadius = options?.earthRadius ?? 0.4;
+    earth.scale.setScalar(earthRadius);
     moon.scale.setScalar(options?.moonRadius ?? 0.3);
-    world.add(sun, earth, moon, new THREE.AmbientLight(0xffffff, 0.35));
+    const earthAxisGeometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, -earthRadius * 1.3, 0),
+      new THREE.Vector3(0, earthRadius * 1.3, 0),
+    ]);
+    const earthAxisMaterial = new THREE.LineBasicMaterial({ color: 0xd7e9ff });
+    const earthAxis = new THREE.Group();
+    earthAxis.name = 'earth-axis';
+    earthAxis.rotation.z = EARTH_AXIAL_TILT;
+    earthAxis.add(earth, new THREE.Line(earthAxisGeometry, earthAxisMaterial));
+    world.add(sun, earthAxis, moon, new THREE.AmbientLight(0xffffff, 0.35));
     const sunlight = new THREE.PointLight(0xffffff, 45, 0, 2);
     world.add(sunlight);
 
@@ -170,7 +185,7 @@ export function createThreeScene(
     updateBodies = (frame) => {
       sun.position.set(motion.sun.x, 0, motion.sun.y);
       sunlight.position.copy(sun.position);
-      earth.position.set(motion.earth.x, 0, motion.earth.y);
+      earthAxis.position.set(motion.earth.x, 0, motion.earth.y);
       moon.position.set(motion.moon.x, 0, motion.moon.y);
       orbitLines.forEach(({ line, center }) => {
         const point = center();
@@ -196,7 +211,21 @@ export function createThreeScene(
     controls.addEventListener('change', draw);
     controls.update();
 
+    const resizeObserver = new ResizeObserver(() => {
+      const { clientWidth: width, clientHeight: height } = canvas;
+      if (!renderer || width === 0 || height === 0 || (canvas.width === width && canvas.height === height)) return;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(
+        Math.tan(THREE.MathUtils.degToRad(defaultFov) / 2) * Math.max(1, defaultAspect / camera.aspect),
+      ));
+      camera.updateProjectionMatrix();
+      draw?.();
+    });
+    resizeObserver.observe(canvas);
+
     disposeGraphics = () => {
+      resizeObserver.disconnect();
       controls?.dispose();
       disposeStarField?.();
       planets.forEach(({ material, texture: planetTexture }) => {
@@ -204,6 +233,8 @@ export function createThreeScene(
         planetTexture.dispose();
       });
       sphere.dispose();
+      earthAxisGeometry.dispose();
+      earthAxisMaterial.dispose();
       orbitLines.forEach(({ line }) => line.geometry.dispose());
       triangleGeometry.dispose();
       orbitMaterial.dispose();

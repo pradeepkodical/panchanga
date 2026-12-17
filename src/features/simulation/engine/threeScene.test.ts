@@ -1,16 +1,25 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MathUtils, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { createThreeScene } from './threeScene';
 import { ASSETS } from './shared';
 
-const rendered = vi.hoisted(() => ({ world: undefined as import('three').Scene | undefined }));
+const rendered = vi.hoisted(() => ({
+  world: undefined as import('three').Scene | undefined,
+  camera: undefined as import('three').Camera | undefined,
+}));
 
 vi.mock('three', async (importOriginal) => {
   const actual = await importOriginal<typeof import('three')>();
   return {
     ...actual,
     WebGLRenderer: class {
-      setSize() {}
-      render(world: import('three').Scene) { rendered.world = world; }
+      private canvas: HTMLCanvasElement;
+      constructor(options: { canvas: HTMLCanvasElement }) { this.canvas = options.canvas; }
+      setSize(width: number, height: number) { this.canvas.width = width; this.canvas.height = height; }
+      render(world: import('three').Scene, camera: import('three').Camera) {
+        rendered.world = world;
+        rendered.camera = camera;
+      }
       dispose() {}
     },
   };
@@ -27,6 +36,100 @@ vi.mock('three/addons/controls/OrbitControls.js', () => ({
     dispose() {}
   },
 }));
+
+let notifyResize: () => void;
+const disconnect = vi.fn();
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: () => void) { notifyResize = callback; }
+    observe() {}
+    disconnect() { disconnect(); }
+  });
+  disconnect.mockClear();
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('3D canvas sizing', () => {
+  it('updates the camera when resized without advancing the simulation', () => {
+    const images = new Map(
+      [ASSETS.background, ASSETS.sun, ASSETS.earth, ASSETS.moon].map((path) => [path, new Image()]),
+    );
+    const advance = vi.fn();
+    const motion = {
+      sun: { x: 0, y: 0 },
+      earth: { x: 3, y: 0 },
+      moon: { x: 2, y: 0 },
+      earthSpin: 0,
+      speed: 1,
+      frame: () => ({ angle: 0, tithi: undefined }),
+      advance,
+    };
+    const scene = createThreeScene(images, motion, 0.3, []);
+    if (!scene.renderCanvas) throw new Error('Expected a 3D scene');
+    const canvas = document.createElement('canvas');
+    canvas.width = 1000;
+    canvas.height = 800;
+    Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 1200 });
+    Object.defineProperty(canvas, 'clientHeight', { configurable: true, value: 600 });
+
+    scene.renderCanvas(canvas);
+    notifyResize();
+    expect(canvas.width).toBe(1200);
+    expect(canvas.height).toBe(600);
+    expect(rendered.camera).toBeInstanceOf(PerspectiveCamera);
+    if (!(rendered.camera instanceof PerspectiveCamera)) throw new Error('Expected a perspective camera');
+    expect(rendered.camera.aspect).toBe(2);
+    expect(rendered.camera.fov).toBeCloseTo(42);
+    Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 300 });
+    notifyResize();
+    const horizontalFov = 2 * Math.atan(Math.tan(MathUtils.degToRad(rendered.camera.fov) / 2) * rendered.camera.aspect);
+    const originalHorizontalFov = 2 * Math.atan(Math.tan(MathUtils.degToRad(42) / 2) * 1.25);
+    expect(horizontalFov).toBeCloseTo(originalHorizontalFov);
+    expect(advance).toHaveBeenCalledOnce();
+    scene.dispose();
+    expect(disconnect).toHaveBeenCalledOnce();
+  });
+});
+
+describe('3D Earth rotation', () => {
+  it('spins the globe around a fixed tilted axis as Earth moves', () => {
+    const images = new Map(
+      [ASSETS.background, ASSETS.sun, ASSETS.earth, ASSETS.moon].map((path) => [path, new Image()]),
+    );
+    const motion = {
+      sun: { x: 0, y: 0 },
+      earth: { x: 3, y: 0 },
+      moon: { x: 2, y: 0 },
+      earthSpin: 0,
+      speed: 1,
+      frame: () => ({ angle: 0, tithi: undefined }),
+      advance: () => {},
+    };
+    const scene = createThreeScene(images, motion, 0.3, []);
+    if (!scene.renderCanvas) throw new Error('Expected a 3D scene');
+    const canvas = document.createElement('canvas');
+
+    scene.renderCanvas(canvas);
+    const axis = rendered.world?.getObjectByName('earth-axis');
+    const globe = rendered.world?.getObjectByName('earth-globe');
+    if (!axis || !globe || !rendered.world) throw new Error('Earth was not rendered');
+    rendered.world.updateMatrixWorld(true);
+    const initialAxis = new Vector3(0, 1, 0).applyQuaternion(axis.getWorldQuaternion(new Quaternion()));
+    expect(initialAxis.y).toBeCloseTo(Math.cos(MathUtils.degToRad(23.44)));
+
+    motion.earth.x = -3;
+    motion.earthSpin = 90;
+    scene.renderCanvas(canvas);
+    rendered.world.updateMatrixWorld(true);
+    const rotatedAxis = new Vector3(0, 1, 0).applyQuaternion(axis.getWorldQuaternion(new Quaternion()));
+    expect(rotatedAxis.distanceTo(initialAxis)).toBeLessThan(1e-10);
+    expect(globe.rotation.y).toBeCloseTo(-Math.PI / 2);
+    expect(axis.position.x).toBe(-3);
+    scene.dispose();
+  });
+});
 
 describe('3D nakshatra highlight', () => {
   it('tracks the rendered frame through the last-to-first segment transition', () => {

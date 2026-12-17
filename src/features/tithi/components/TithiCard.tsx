@@ -15,7 +15,9 @@ export function TithiCard({ tithi }: { tithi: Tithi }) {
         <CardDescription>{tithi.paksha} Paksha</CardDescription>
       </CardHeader>
       <CardContent>
+        <p className="mb-2 text-center text-xs font-semibold">Traditional beliefs and practices</p>
         <p className="text-center text-sm">{tithi.description}</p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">These are cultural beliefs, not scientific predictions or medical advice.</p>
       </CardContent>
     </Card>
   );

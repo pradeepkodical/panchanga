@@ -9,8 +9,10 @@ export const planetsScene: SceneDefinition = {
   navLabel: 'Geo centric - planets',
   title: 'Point of View from earth',
   description: [
-    'In reality moon moves counter clockwise arround earth, Since earth is also spinning it appears that moon is lagging from sun.',
-    'Other plantes appear to go arround earth but its path is strange.',
+    'This Earth-centered view shows the Sun, Moon, and several planets as they appear to move around a fixed Earth. In space, Earth and the other planets orbit the Sun.',
+    'Watch: The planets move around the Sun at different rates. Their apparent positions change as both Earth and the planets move.',
+    'Try: Animate and watch a planet’s position relative to the Sun, then drag the view to see the orbits from another angle.',
+    'Simplified model: planet motions, sizes, and distances are approximate; it does not show the actual sky on a particular date.',
   ],
   speed: { initial: 1, min: 1, max: 200 },
   showTithiPanel: false,

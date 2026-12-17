@@ -10,7 +10,10 @@ export const geocentricScene: SceneDefinition = {
   navLabel: 'Geo centric',
   title: 'Point of View from earth',
   description: [
-    'In reality moon moves counter clockwise arround earth, Since earth is also spinning it appears that moon is lagging from sun.',
+    'This Earth-centered view keeps Earth fixed and shows the apparent daily movement of the Sun and Moon across the sky.',
+    'Watch: The Moon gradually changes position relative to the Sun. Each 12° of eastward change begins another tithi.',
+    'Try: Animate and pause as the displayed angle crosses 12°. Notice how the tithi changes; continue to compare the waxing and waning halves.',
+    'Simplified model: the globe stays fixed, sizes and distances are not to scale, and positions are not from today’s sky.',
   ],
   speed: { initial: 1, min: 1, max: 20 },
   showTithiPanel: true,

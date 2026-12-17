@@ -20,6 +20,8 @@ export function useSimulation(definition: SceneDefinition) {
   const [nakshatra, setNakshatra] = useState<Nakshatra | undefined>();
 
   const speedRef = useRef(speed);
+  const frameIntervalMs = definition.frameIntervalMs ?? config.simulationTickMs;
+  const speedScale = frameIntervalMs / config.simulationTickMs;
 
   const renderFrame = useCallback(() => {
     const scene = sceneRef.current;
@@ -50,7 +52,7 @@ export function useSimulation(definition: SceneDefinition) {
       .then((images) => {
         if (cancelled) return;
         const scene = definition.create(images);
-        scene.setSpeed(speedRef.current);
+        scene.setSpeed(speedRef.current * speedScale);
         sceneRef.current = scene;
         setStatus({ state: 'ready' });
         renderFrame();
@@ -64,18 +66,18 @@ export function useSimulation(definition: SceneDefinition) {
       sceneRef.current?.dispose?.();
       sceneRef.current = null;
     };
-  }, [definition, renderFrame]);
+  }, [definition, renderFrame, speedScale]);
 
   useEffect(() => {
     speedRef.current = speed;
-    sceneRef.current?.setSpeed(speed);
-  }, [speed]);
+    sceneRef.current?.setSpeed(speed * speedScale);
+  }, [speed, speedScale]);
 
   useEffect(() => {
     if (!animating || status.state !== 'ready') return;
-    const id = window.setInterval(renderFrame, config.simulationTickMs);
+    const id = window.setInterval(renderFrame, frameIntervalMs);
     return () => window.clearInterval(id);
-  }, [animating, status.state, renderFrame]);
+  }, [animating, status.state, renderFrame, frameIntervalMs]);
 
   const { min, max } = definition.speed;
 

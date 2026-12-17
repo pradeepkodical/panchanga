@@ -8,10 +8,13 @@ export const heliocentricScene: SceneDefinition = {
   navLabel: 'Helio centric',
   title: 'Point of View from sun',
   description: [
-    'Moon takes about 27.3 earth days to go arround earth.',
-    'Earth takes about 365.25 days to go arround sun.',
+    'This Sun-centered view shows Earth orbiting the Sun while the Moon travels around Earth. Earth takes about 365.25 days to orbit the Sun; the Moon takes about 27.3 days to return to the same position against the stars.',
+    'Watch: Earth spins around its tilted axis while the Moon’s position relative to the Sun changes. This changing geometry gives us the Moon’s phases.',
+    'Try: Animate, then pause when the Moon is between Earth and the Sun. Continue until Earth is between the Sun and Moon, and compare the displayed angle.',
+    'Simplified model: sizes, distances, and motions are approximate and the view is not a live sky map.',
   ],
   speed: { initial: 0.1, min: 0.1, max: 20 },
+  frameIntervalMs: 20,
   showTithiPanel: false,
   assets: CORE_ASSETS,
   create(images) {

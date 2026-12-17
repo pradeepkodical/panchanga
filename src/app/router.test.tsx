@@ -20,6 +20,15 @@ describe('app router', () => {
     expect(screen.getByRole('table', { name: /27 nakshatras/i }).querySelectorAll('tbody tr')).toHaveLength(27);
   });
 
+  it.each(['/heliocentric', '/geocentric', '/nakshatra', '/planets'])(
+    'shows an activity and model limitations on %s',
+    async (path) => {
+      renderAt(path);
+      expect(await screen.findByText(/^Try:/)).toBeInTheDocument();
+      expect(screen.getByText(/^Simplified model:/)).toBeInTheDocument();
+    },
+  );
+
   it('navigates to a simulation, marks its link active and shows the loading state', async () => {
     const user = userEvent.setup();
     const router = renderAt('/');

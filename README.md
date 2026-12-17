@@ -6,7 +6,9 @@ Panchanga: is a site with javascript animations to show rudimentary model of how
 
 Built with React 19 + TypeScript (Vite), Tailwind CSS + shadcn/ui, Zod, TanStack Router and an HTML5 canvas simulation engine.
 
-All simulations use interactive 3D views: drag to rotate and scroll or pinch to zoom. The geocentric stars view highlights the current nakshatra on the wheel. The sizes and distances are illustrative, not to scale.
+All simulations use interactive 3D views: drag to rotate and scroll or pinch to zoom. Use **Expand to full viewport** for a larger view; press Escape or use the exit button to return. The geocentric stars view highlights the current nakshatra on the wheel. The sizes and distances are illustrative, not to scale.
+
+Earth texture: [NASA Blue Marble](https://svs.gsfc.nasa.gov/2915), Scientific Visualization Studio.
 
 ```sh
 pnpm install

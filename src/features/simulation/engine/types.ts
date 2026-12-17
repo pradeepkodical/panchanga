@@ -31,6 +31,7 @@ export interface SceneDefinition {
   title: string;
   description: readonly string[];
   speed: SpeedRange;
+  frameIntervalMs?: number;
   showTithiPanel: boolean;
   assets: readonly string[];
   create(images: ImageMap): Scene;

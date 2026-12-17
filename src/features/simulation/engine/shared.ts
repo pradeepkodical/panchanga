@@ -6,7 +6,7 @@ import { requireImage, type ImageMap } from './images';
 export const ASSETS = {
   background: 'images/bg.jpg',
   sun: 'images/sun.png',
-  earth: 'images/earth.png',
+  earth: 'images/earth-blue-marble.png',
   moon: 'images/moon2.png',
   moonShadow: 'images/moon-shadow.png',
   nakshatra: 'images/nakshatra.png',

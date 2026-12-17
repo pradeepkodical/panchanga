@@ -11,7 +11,7 @@ export function TithiTable() {
             <TableHead>Number</TableHead>
             <TableHead>Phase</TableHead>
             <TableHead>Tithi</TableHead>
-            <TableHead>Notes</TableHead>
+            <TableHead>Traditional beliefs and practices</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className="[&_tr:nth-child(even)]:bg-[#fbfaf7]">

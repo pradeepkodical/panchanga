@@ -53,28 +53,22 @@ export function HomePage() {
             Tithi:
           </h2>
           <p>
-            The moment of new Moon, or that point of time when the longitudes of Sun and Moon are equal is called
-            ‘amavasya’. The tithi is the time taken by the Moon in increasing its distance from the Sun by 12 degrees.
-            The complete revolution of the Moon (29.5 days) occupies 30 tithis for 360 degrees. Since the motions of
-            the Sun and Moon are always varying in speed the length of a tithi constantly alters
+            A tithi is a lunar-calendar interval based on the Moon’s position relative to the Sun, as seen from Earth.
+            Imagine a circle around the sky: each time the Moon moves another 12° eastward relative to the Sun, a new
+            tithi begins. There are 30 tithis in a complete cycle from one new Moon to the next.
           </p>
           <p>
-            Calculation of Tithi The simplest definition of a tithi is that, it is the phase of Moon on a given time of
-            the year (DOY). Since the Moon has a periodicity of 29.5 days and since a year begins with Sunrise at Gudi
-            Padwa (the day after the New Moon day at the beginning of spring. In the year 300 AD, spring began on the
-            amavasya that heralded the month of Chaitra), in its most simple form the tithi on a specific day of the
-            year,
+            The difference between the Moon’s and Sun’s sky positions is an angle used to find the tithi, not the
+            tithi itself. For example, an angle between 12° and 24° falls in the second tithi, Shukla Dwitiya.
           </p>
           <p>
-            tithi(DOY) can be calculated as tithi(DOY) = longitude of Moon – Longitude of Sun (of the orbit of 360° )
+            Shukla Paksha is the waxing half of the cycle, when the Moon appears to grow from new to full. Krishna
+            Paksha is the waning half, when it appears to shrink from full to new. The changing appearance is caused
+            by our changing view of the Moon’s sunlit half, not by Earth’s shadow except during a lunar eclipse.
           </p>
           <p>
-            In order to map it with observable parameters, an additional factor is added into this formulation. The 30
-            tithis (from Full Moon to New Moon and back) are given
-          </p>
-          <p>
-            table 1. The waning phase (from Full Moon to New Moon) is called Krishna Paksha and the waxing phase (from
-            New Moon to Full Moon) is called Shukla Paksha and the names of tithis are reversed.
+            The notes below describe traditional beliefs and practices associated with tithis. They are cultural
+            interpretations, not scientific predictions or medical advice.
           </p>
           <TithiTable />
         </Container>
@@ -86,21 +80,12 @@ export function HomePage() {
             How long is a Tithi?
           </h2>
           <p>
-            The movements of the sun and the moon keep varying in speed. Hence, the length of a Tithi keeps changing. A
-            tithi can be upto 26 hours in length, and it can be as less as 21 hours 34 minutes and 24 seconds. The time
-            a tithi begins alters with the general time followed in each country.
+            A full cycle of Moon phases takes about 29.5 days, so a tithi lasts roughly one day on average. Its actual
+            length varies because the Moon’s and Sun’s apparent speeds change.
           </p>
           <p>
-            Sometimes a tithi can begin and end on the same day. In that case, there will be two tithis in one day. For
-            instance, one may see a Tritiya and Chaturthi on the same day
-          </p>
-          <p>
-            Sometimes a tithi can overlap into the following day. In that case, there will be two same tithis on two
-            consecutive days. For instance, it will be Tritiya on Sunday and Monday.
-          </p>
-          <p>
-            Those days that have two Beginning or End points of tithis are regarded as inauspicious. The same applies if
-            there are no beginning or end points of tithis.
+            A tithi can change during a calendar day, or the same tithi can be present at sunrise on two consecutive
+            days. Its beginning is the same instant everywhere, although local clocks and dates may differ.
           </p>
         </Container>
       </Section>
@@ -111,10 +96,17 @@ export function HomePage() {
             Nakshatra
           </h2>
           <p>
-            In order to map this movement in the sky, different paths of the movement of the Moon are divided as per
-            the nearest star or constellation. The names of the 27 regions, called the 27 Nakshatras that make this path
-            are given in table 2. These are used to define a month. The name of a lunar month is given by the location
-            of the Moon on the Full Moon day. Each region is about 13° 20′ in the sky.
+            A nakshatra is one of 27 traditional divisions of the sky along the Sun’s apparent path, each measuring
+            13° 20′. Each is associated with a star or group of stars. The Moon’s position against this background
+            determines its nakshatra.
+          </p>
+          <p>
+            The Moon returns to roughly the same position among the stars in about 27.3 days. Its phases take about
+            29.5 days to repeat because Earth also moves around the Sun. A tithi compares the Moon with the Sun; a
+            nakshatra compares the Moon with the star-based divisions.
+          </p>
+          <p>
+            In some traditions, lunar months are named in relation to the nakshatra near the full Moon.
           </p>
           <NakshatraTable />
         </Container>
@@ -135,8 +127,8 @@ export function HomePage() {
           Choose a point of view<span className="text-primary">.</span>
         </h2>
         <p className="my-4">
-          In reality moon moves counter clockwise arround earth, Since earth is also spinning it appears that moon is
-          lagging from sun.
+          Compare a Sun-centered view with Earth-centered views of the Moon, stars, and planets. Each simulation is a
+          simplified model, not a live map of the sky.
         </p>
         <NavMenu className="mx-auto w-fit justify-center" />
       </Section>

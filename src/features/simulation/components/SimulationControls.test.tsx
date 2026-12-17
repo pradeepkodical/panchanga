@@ -12,6 +12,8 @@ const baseProps = {
   onToggle: vi.fn(),
   onSpeedUp: vi.fn(),
   onSpeedDown: vi.fn(),
+  expanded: false,
+  onToggleExpanded: vi.fn(),
 };
 
 describe('SimulationControls', () => {
